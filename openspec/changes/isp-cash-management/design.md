@@ -70,7 +70,7 @@ Scripts en `Backend/database/stored-procedures/` (fuente única), incrustados en
 `Contract` es un agregado con estados `VIG`, `SUS`, `REN` y `CAN`. Activo = `VIG` o `REN`. `ChangeService(newService)` marca el contrato actual como `SUS` y devuelve el nuevo contrato `REN` con la misma `enddate`, la misma forma de pago y `previouscontractid`. `Cancel(now)` → `CAN` con `enddate = now`. `ChangePaymentMethod(id)` solo si está activo. La duración por defecto es de 12 meses.
 
 ### D10. Carga masiva
-`POST …/bulk` (multipart). `ISpreadsheetReader` (MiniExcel) lee `.xlsx` y `.csv` con encabezados. Cada fila pasa por el mismo validador y el mismo caso de uso que el alta individual. Respuesta: `{ totalRows, created, failed, errors: [{ row, message }] }`. Límite de 2 MB y 1000 filas. Hay plantillas de ejemplo en `Backend/samples/`.
+`POST …/bulk` (multipart). `ISpreadsheetReader` (MiniExcel) lee `.xlsx` y `.csv` con encabezados. Cada fila pasa por el mismo validador y el mismo caso de uso que el alta individual. Respuesta: `{ totalRows, created, failed, errors: [{ row, message }] }`. Límite de 2 MB y 1000 filas. Los encabezados se aceptan en español (`usuario`, `correo`, …) o en inglés (`username`, `email`, …), sin importar mayúsculas ni tildes, y el `.csv` puede ir separado por coma o punto y coma. Hay plantillas de ejemplo en `Backend/samples/`.
 
 ### D11. Serilog
 `UseSerilog` configurado desde `appsettings`. Destinos: consola; `logs/app-.log` (todo); `logs/audit-.log` (solo `LogCategory = Audit`); `logs/security-.log` (solo `LogCategory = Security`). Todos rotan a diario. Se usan `UseSerilogRequestLogging` y el enriquecedor de `TraceId` y usuario. El interceptor de EF Core escribe la auditoría (operación, entidad, clave, usuario, cambios campo a campo, excluyendo `password`, `email`, `identification` y los hash). El servicio de autenticación escribe el log de seguridad.
@@ -79,7 +79,9 @@ Scripts en `Backend/database/stored-procedures/` (fuente única), incrustados en
 Documento OpenAPI integrado de .NET 10 (`AddOpenApi` + `MapOpenApi`) con un transformador que agrega el esquema Bearer. La UI la sirve `Swashbuckle.AspNetCore.SwaggerUI` (solo la UI, que apunta a `/openapi/v1.json`, como en la documentación de Microsoft). Está en `/swagger`, habilitada también en Docker para la revisión.
 
 ### D13. Frontend
-Angular 22 standalone, zoneless y con signals; PrimeNG 22 con tema Aura como plantilla de diseño. Formularios reactivos con validadores propios que replican las reglas de la API.
+Angular 22 standalone, zoneless y con signals; **Angular Material 3** (MIT) con íconos Material Symbols como plantilla de diseño. Formularios reactivos con validadores propios que replican las reglas de la API.
+
+> Revisión durante la implementación: se planeó PrimeNG 22, pero desde esa versión exige una llave de licencia comercial y, sin ella, muestra un aviso dentro de la aplicación. Se cambió a Angular Material, que mantiene el equipo de Angular y sale a la par del framework. Por eso el campo `icon` de la tabla `menu` guarda nombres de Material Symbols (`home`, `group`, `point_of_sale`…).
 
 ```
 Frontend/src/app/

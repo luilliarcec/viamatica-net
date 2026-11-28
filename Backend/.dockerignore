@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/logs/
+tests/
+postman/
+samples/
+*.md
+Dockerfile
+.dockerignore

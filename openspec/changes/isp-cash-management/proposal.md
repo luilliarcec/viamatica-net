@@ -34,6 +34,6 @@ Ninguna: el proyecto parte de cero.
 ## Impact
 
 - Código nuevo en `Backend/` (solución .NET con 4 proyectos y pruebas) y `Frontend/` (aplicación Angular).
-- Dependencias nuevas: EF Core SQL Server, JWT Bearer, Serilog, FluentValidation, MailKit, MiniExcel, Swagger UI; en el frontend, PrimeNG.
+- Dependencias nuevas: EF Core SQL Server, JWT Bearer, Serilog, FluentValidation, MailKit, MiniExcel, Swagger UI; en el frontend, Angular Material (se descartó PrimeNG por su licencia comercial desde la v22; ver D13 en `design.md`).
 - Infraestructura: imagen `mcr.microsoft.com/mssql/server:2022-latest` (amd64; en Apple Silicon corre emulada), nginx y Mailpit.
 - Seguridad: llaves de firma y cifrado del JWT, llave AES de cifrado de datos y llave HMAC de índices ciegos, todas por variables de entorno (con valores de desarrollo en `.env.example`).

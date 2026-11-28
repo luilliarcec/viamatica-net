@@ -1,0 +1,5 @@
+usuario,contrasena,correo,identificacion,nombres,apellidos,rol
+cajero21,Cajero123,cajero21@viamatica.local,0921000021,Martha,Quiroz,CAJERO
+gestor21,Gestor123,gestor21@viamatica.local,0921000022,Esteban,Lozano,GESTOR
+cajero_22,Cajero123,cajero22@viamatica.local,0921000023,Rafael,Mena,CAJERO
+cajero23,sinmayuscula1,cajero23@viamatica.local,0921000024,Silvia,Ortiz,CAJERO

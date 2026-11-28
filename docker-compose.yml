@@ -1,0 +1,67 @@
+# Levanta todo el sistema: SQL Server, API (.NET), portal (Angular + nginx) y Mailpit.
+#   docker compose up -d --build
+# Portal: http://localhost:4200 · Swagger: http://localhost:8080/swagger · Correos: http://localhost:8025
+# Los puertos del host y las llaves se pueden cambiar en un archivo .env (ver .env.example).
+name: viamatica-cash
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64 # en Apple Silicon corre emulada (Rosetta)
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:-Viamatica#2026}
+    ports:
+      - "${DB_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${MAIL_UI_PORT:-8025}:8025"
+
+  api:
+    build: ./Backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=ViamaticaCash;User Id=sa;Password=${DB_PASSWORD:-Viamatica#2026};TrustServerCertificate=True;Encrypt=False"
+      # Llaves de DESARROLLO (Base64, 32 bytes). En producción defínalas en .env o en un gestor de secretos.
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-9cG7m0J8w5n3QvX2rL6tY1bK4hZ0sD8fA3pE7uR5iO0=}
+      Jwt__EncryptionKey: ${JWT_ENCRYPTION_KEY:-Xk4p9TqL2vB7nM1cR8sW3yH6jD0fG5aZ2eU9oI4tQ1w=}
+      Encryption__DataKey: ${DATA_ENCRYPTION_KEY:-Q2w8E4r6T1y9U3i7O5p0A2s8D4f6G1h9J3k7L5z0X2c=}
+      Encryption__BlindIndexKey: ${BLIND_INDEX_KEY:-M7n3B9v1C5x8Z2l6K4j0H8g3F1d7S5a9P2o6I4u0Y8t=}
+      Smtp__Host: mailpit
+      Smtp__Port: "1025"
+      Portal__BaseUrl: http://localhost:${WEB_PORT:-4200}
+      Cors__AllowedOrigins__0: http://localhost:${WEB_PORT:-4200}
+      Swagger__Enabled: "true"
+    ports:
+      - "${API_PORT:-8080}:8080"
+    volumes:
+      - api-logs:/app/logs
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    build: ./Frontend
+    ports:
+      - "${WEB_PORT:-4200}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+  api-logs:
