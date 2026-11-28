@@ -1,0 +1,166 @@
+@use '@angular/material' as mat;
+@use 'material-symbols/outlined';
+
+// Plantilla de diseño: Angular Material 3 (paleta azure/blue) con Material Symbols.
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+:root {
+  --app-gap: 16px;
+  --app-radius: 12px;
+  --app-success: #1b7f3b;
+  --app-error: #b3261e;
+  --app-warning: #8a5a00;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+}
+
+// Utilidades de maquetación compartidas por las pantallas.
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-gap);
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 4px 16px;
+
+  .full {
+    grid-column: 1 / -1;
+  }
+}
+
+.surface {
+  background: var(--mat-sys-surface);
+  border-radius: var(--app-radius);
+  padding: 16px;
+  box-shadow: var(--mat-sys-level1);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  background: var(--mat-sys-surface);
+  border-radius: var(--app-radius);
+  box-shadow: var(--mat-sys-level1);
+
+  table {
+    width: 100%;
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.empty-row td {
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  white-space: nowrap;
+
+  &.ok {
+    background: #d7f5df;
+    color: #0d5124;
+  }
+
+  &.warn {
+    background: #fff0c7;
+    color: #6b4500;
+  }
+
+  &.danger {
+    background: #fde0dc;
+    color: #8c1d18;
+  }
+
+  &.info {
+    background: #dbe8ff;
+    color: #0b3a8c;
+  }
+}
+
+// Mensajes (snackbar) de éxito y error.
+.mat-mdc-snack-bar-container {
+  &.snack-success {
+    --mat-snack-bar-container-color: #1b5e20;
+    --mat-snack-bar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: #c8e6c9;
+  }
+
+  &.snack-error {
+    --mat-snack-bar-container-color: #8c1d18;
+    --mat-snack-bar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: #ffdad6;
+  }
+
+  &.snack-info {
+    --mat-snack-bar-container-color: #0b3a8c;
+    --mat-snack-bar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: #dbe8ff;
+  }
+
+  .mat-mdc-snack-bar-label {
+    white-space: pre-line;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}

@@ -1,0 +1,61 @@
+.attention {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 4px solid var(--mat-sys-primary);
+}
+
+h2 {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+h3 {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+}
+
+header p {
+  margin: 4px 0 0;
+}
+
+.code {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  color: var(--mat-sys-primary);
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+
+  .material-symbols-outlined {
+    font-size: 40px;
+    color: var(--mat-sys-primary);
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.section-title {
+  margin-top: 8px;
+}
+
+.table-wrapper.flat {
+  box-shadow: none;
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.actions-cell {
+  text-align: right;
+}
+
+.danger {
+  color: var(--mat-sys-error);
+}

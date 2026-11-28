@@ -1,0 +1,198 @@
+<section class="page">
+  <app-page-header
+    title="Usuarios"
+    [subtitle]="isAdmin() ? 'Gestores y cajeros del sistema.' : 'Usuarios que creaste. Quedan pendientes hasta que un administrador los apruebe.'"
+  >
+    @if (isAdmin()) {
+      <button matButton="outlined" type="button" (click)="openBulkUpload()">
+        <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+        Carga masiva
+      </button>
+    }
+    <button matButton="filled" type="button" (click)="openCreate()">
+      <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+      Nuevo usuario
+    </button>
+  </app-page-header>
+
+  <mat-tab-group mat-stretch-tabs="false" animationDuration="150ms">
+    <mat-tab label="Todos">
+      <div class="tab-body">
+        <div class="surface toolbar-row filters">
+          <mat-form-field class="search">
+            <mat-label>Buscar</mat-label>
+            <input
+              #searchInput
+              matInput
+              [value]="searchText()"
+              (input)="searchText.set(searchInput.value)"
+              placeholder="Usuario, nombre o correo"
+            />
+            <span matIconSuffix class="material-symbols-outlined" aria-hidden="true">search</span>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Rol</mat-label>
+            <mat-select [value]="roleId()" (selectionChange)="roleId.set($event.value)">
+              <mat-option [value]="null">Todos</mat-option>
+              @for (role of roles(); track role.id) {
+                <mat-option [value]="role.id">{{ role.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Estado</mat-label>
+            <mat-select [value]="status()" (selectionChange)="status.set($event.value)">
+              <mat-option value="">Todos</mat-option>
+              @for (item of statuses(); track item.code) {
+                <mat-option [value]="item.code">{{ item.description }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button matButton type="button" (click)="clearFilters()">Limpiar filtros</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="page().items" aria-label="Listado de usuarios">
+            <ng-container matColumnDef="username">
+              <th mat-header-cell *matHeaderCellDef>Usuario</th>
+              <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fullName">
+              <th mat-header-cell *matHeaderCellDef>Nombre</th>
+              <td mat-cell *matCellDef="let user">{{ user.fullName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>Correo</th>
+              <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+            </ng-container>
+            <ng-container matColumnDef="identification">
+              <th mat-header-cell *matHeaderCellDef>Identificación</th>
+              <td mat-cell *matCellDef="let user">{{ user.identification }}</td>
+            </ng-container>
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef>Rol</th>
+              <td mat-cell *matCellDef="let user">{{ user.role.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let user"><app-status-chip [status]="user.status" /></td>
+            </ng-container>
+            <ng-container matColumnDef="createdBy">
+              <th mat-header-cell *matHeaderCellDef>Creado por</th>
+              <td mat-cell *matCellDef="let user">{{ user.createdBy?.username ?? '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Creado</th>
+              <td mat-cell *matCellDef="let user">{{ user.createdAt | date: 'short' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
+              <td mat-cell *matCellDef="let user" class="actions-cell">
+                <button matIconButton type="button" [matMenuTriggerFor]="rowMenu" [attr.aria-label]="'Acciones para ' + user.username">
+                  <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
+                </button>
+                <mat-menu #rowMenu="matMenu" xPosition="before">
+                  <button mat-menu-item type="button" (click)="openEdit(user)">
+                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    <span>Editar</span>
+                  </button>
+                  @if (user.status.code === 'PEN') {
+                    <button mat-menu-item type="button" (click)="approve(user)">
+                      <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>
+                      <span>Aprobar</span>
+                    </button>
+                    <button mat-menu-item type="button" (click)="reject(user)">
+                      <span class="material-symbols-outlined" aria-hidden="true">person_off</span>
+                      <span>Rechazar</span>
+                    </button>
+                  } @else {
+                    @for (action of statusActions; track action[0]) {
+                      @if (action[0] !== user.status.code) {
+                        <button mat-menu-item type="button" (click)="changeStatus(user, action[0])">
+                          <span class="material-symbols-outlined" aria-hidden="true">{{ action[1].icon }}</span>
+                          <span>{{ action[1].label }}</span>
+                        </button>
+                      }
+                    }
+                  }
+                  <button mat-menu-item type="button" class="danger" (click)="remove(user)">
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    <span>Eliminar</span>
+                  </button>
+                </mat-menu>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+            <tr class="mat-row empty-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="columns().length">
+                {{ users.isLoading() ? 'Cargando usuarios…' : 'No hay usuarios que coincidan con los filtros.' }}
+              </td>
+            </tr>
+          </table>
+          <mat-paginator
+            [length]="page().totalCount"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="[10, 25, 50]"
+            (page)="onPage($event)"
+            showFirstLastButtons
+          />
+        </div>
+      </div>
+    </mat-tab>
+
+    @if (isAdmin()) {
+      <mat-tab>
+        <ng-template mat-tab-label>
+          Pendientes de aprobación
+          @if (pendingUsers().length > 0) {
+            <span class="badge">{{ pendingUsers().length }}</span>
+          }
+        </ng-template>
+        <div class="tab-body">
+          <div class="table-wrapper">
+            <table mat-table [dataSource]="pendingUsers()" aria-label="Usuarios pendientes de aprobación">
+              <ng-container matColumnDef="username">
+                <th mat-header-cell *matHeaderCellDef>Usuario</th>
+                <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+              </ng-container>
+              <ng-container matColumnDef="fullName">
+                <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                <td mat-cell *matCellDef="let user">{{ user.fullName }}</td>
+              </ng-container>
+              <ng-container matColumnDef="email">
+                <th mat-header-cell *matHeaderCellDef>Correo</th>
+                <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+              </ng-container>
+              <ng-container matColumnDef="role">
+                <th mat-header-cell *matHeaderCellDef>Rol</th>
+                <td mat-cell *matCellDef="let user">{{ user.role.name }}</td>
+              </ng-container>
+              <ng-container matColumnDef="createdBy">
+                <th mat-header-cell *matHeaderCellDef>Creado por</th>
+                <td mat-cell *matCellDef="let user">{{ user.createdBy?.username ?? '—' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="createdAt">
+                <th mat-header-cell *matHeaderCellDef>Creado</th>
+                <td mat-cell *matCellDef="let user">{{ user.createdAt | date: 'short' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
+                <td mat-cell *matCellDef="let user" class="actions-cell">
+                  <button matButton="tonal" type="button" (click)="approve(user)">Aprobar</button>
+                  <button matButton type="button" (click)="reject(user)">Rechazar</button>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="pendingColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: pendingColumns"></tr>
+              <tr class="mat-row empty-row" *matNoDataRow>
+                <td class="mat-cell" [attr.colspan]="pendingColumns.length">No hay usuarios pendientes de aprobación.</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </mat-tab>
+    }
+  </mat-tab-group>
+</section>

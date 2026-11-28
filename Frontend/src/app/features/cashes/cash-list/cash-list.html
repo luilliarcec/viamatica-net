@@ -1,0 +1,73 @@
+<section class="page">
+  <app-page-header title="Cajas" subtitle="Cada caja admite como máximo 2 cajeros, y solo uno puede tenerla abierta a la vez.">
+    <button matButton="outlined" type="button" (click)="cashes.reload()">
+      <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+      Actualizar
+    </button>
+    <button matButton="filled" type="button" (click)="openCreate()">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      Nueva caja
+    </button>
+  </app-page-header>
+
+  <div class="grid">
+    @for (cash of items(); track cash.id) {
+      <article class="surface cash" [attr.aria-label]="cash.description">
+        <header>
+          <span class="material-symbols-outlined icon" aria-hidden="true">point_of_sale</span>
+          <h2>{{ cash.description }}</h2>
+          <span class="status-chip" [class.ok]="cash.isActive">{{ cash.isActive ? 'Activa' : 'Inactiva' }}</span>
+        </header>
+
+        <p class="open-state">
+          @if (cash.isOpen) {
+            <span class="status-chip info">Abierta</span>
+            por {{ cash.openedBy?.fullName ?? 'un cajero' }}
+            @if (cash.openedAt) {
+              <span class="muted">desde {{ cash.openedAt | date: 'short' }}</span>
+            }
+          } @else {
+            <span class="status-chip">Cerrada</span>
+          }
+        </p>
+
+        <h3>Cajeros asignados ({{ cash.assignedUsers.length }}/{{ maxCashiers }})</h3>
+        <ul class="assigned">
+          @for (user of cash.assignedUsers; track user.id) {
+            <li>
+              <span class="material-symbols-outlined" aria-hidden="true">person</span>
+              <span class="name">{{ user.fullName }} <span class="muted">({{ user.username }})</span></span>
+              <button
+                matIconButton
+                type="button"
+                (click)="removeCashier(cash, user)"
+                [attr.aria-label]="'Quitar a ' + user.fullName"
+                matTooltip="Quitar de la caja"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">person_remove</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="muted">Sin cajeros asignados.</li>
+          }
+        </ul>
+
+        <footer>
+          <button matButton="tonal" type="button" (click)="openAssign(cash)">
+            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            Asignar cajero
+          </button>
+          <span class="spacer"></span>
+          <button matIconButton type="button" (click)="openEdit(cash)" [attr.aria-label]="'Editar ' + cash.description" matTooltip="Editar">
+            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+          </button>
+          <button matIconButton type="button" (click)="remove(cash)" [attr.aria-label]="'Eliminar ' + cash.description" matTooltip="Eliminar">
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+          </button>
+        </footer>
+      </article>
+    } @empty {
+      <div class="surface muted">{{ cashes.isLoading() ? 'Cargando cajas…' : 'No hay cajas registradas.' }}</div>
+    }
+  </div>
+</section>

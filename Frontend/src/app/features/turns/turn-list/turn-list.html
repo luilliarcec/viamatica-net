@@ -1,0 +1,97 @@
+<section class="page">
+  <app-page-header title="Turnos" subtitle="Asigna turnos a las cajas según el tipo de atención.">
+    <button matButton="outlined" type="button" (click)="turns.reload()">
+      <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+      Actualizar
+    </button>
+    <button matButton="filled" type="button" (click)="openCreate()">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      Nuevo turno
+    </button>
+  </app-page-header>
+
+  <div class="surface toolbar-row filters" role="search" aria-label="Filtros de turnos">
+    <mat-form-field>
+      <mat-label>Caja</mat-label>
+      <mat-select [value]="cashId()" (selectionChange)="cashId.set($event.value)">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (cash of cashes(); track cash.id) {
+          <mat-option [value]="cash.id">{{ cash.description }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Fecha</mat-label>
+      <input matInput [matDatepicker]="picker" [value]="date()" (dateChange)="onDateChange($event.value)" />
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-datepicker #picker />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Estado</mat-label>
+      <mat-select [value]="status()" (selectionChange)="status.set($event.value)">
+        <mat-option value="">Todos</mat-option>
+        @for (item of statuses; track item.code) {
+          <mat-option [value]="item.code">{{ item.description }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button matButton type="button" (click)="onDateChange(null)">Todas las fechas</button>
+  </div>
+
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="page().items" aria-label="Listado de turnos">
+      <ng-container matColumnDef="code">
+        <th mat-header-cell *matHeaderCellDef>Turno</th>
+        <td mat-cell *matCellDef="let turn"><strong class="code">{{ turn.code }}</strong></td>
+      </ng-container>
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Creado</th>
+        <td mat-cell *matCellDef="let turn">{{ turn.createdAt | date: 'short' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="cash">
+        <th mat-header-cell *matHeaderCellDef>Caja</th>
+        <td mat-cell *matCellDef="let turn">{{ turn.cash.description }}</td>
+      </ng-container>
+      <ng-container matColumnDef="attentionType">
+        <th mat-header-cell *matHeaderCellDef>Tipo de atención</th>
+        <td mat-cell *matCellDef="let turn">{{ turn.attentionType.description }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let turn"><app-status-chip [status]="turn.status" /></td>
+      </ng-container>
+      <ng-container matColumnDef="assignedBy">
+        <th mat-header-cell *matHeaderCellDef>Asignado por</th>
+        <td mat-cell *matCellDef="let turn">{{ turn.assignedBy.fullName }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
+        <td mat-cell *matCellDef="let turn" class="actions-cell">
+          @if (turn.status.code === 'PEN') {
+            <button matIconButton type="button" (click)="openReassign(turn)" [attr.aria-label]="'Reasignar ' + turn.code" matTooltip="Reasignar caja">
+              <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+            </button>
+            <button matIconButton type="button" (click)="remove(turn)" [attr.aria-label]="'Eliminar ' + turn.code" matTooltip="Eliminar">
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            </button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row empty-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="columns.length">
+          {{ turns.isLoading() ? 'Cargando turnos…' : 'No hay turnos con los filtros seleccionados.' }}
+        </td>
+      </tr>
+    </table>
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  </div>
+</section>

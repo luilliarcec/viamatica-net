@@ -1,0 +1,162 @@
+<section class="page">
+  <app-page-header title="Dashboard" subtitle="Indicadores de usuarios, cajas, cajeros y gestores." />
+
+  <form class="surface filters" [formGroup]="filters" (ngSubmit)="apply()" novalidate aria-label="Filtro por fechas">
+    <mat-form-field>
+      <mat-label>Desde</mat-label>
+      <input matInput [matDatepicker]="fromPicker" formControlName="from" />
+      <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+      <mat-datepicker #fromPicker />
+      <mat-error>{{ errorOf(filters.controls.from) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Hasta</mat-label>
+      <input matInput [matDatepicker]="toPicker" formControlName="to" />
+      <mat-datepicker-toggle matIconSuffix [for]="toPicker" />
+      <mat-datepicker #toPicker />
+      <mat-error>{{ errorOf(filters.controls.to) }}</mat-error>
+    </mat-form-field>
+    <button matButton="filled" type="submit">Aplicar</button>
+    <button matButton type="button" (click)="resetToToday()">Hoy</button>
+    @if (filters.hasError('dateRange')) {
+      <p class="range-error" role="alert">{{ errorOf(filters) }}</p>
+    }
+  </form>
+
+  @if (data(); as info) {
+    <section aria-labelledby="users-title">
+      <h2 id="users-title">Usuarios</h2>
+      <div class="stats">
+        <app-stat-card label="Total" [value]="info.users.total" icon="group" />
+        <app-stat-card label="Activos" [value]="info.users.active" icon="check_circle" tone="ok" />
+        <app-stat-card label="Inactivos" [value]="info.users.inactive" icon="pause_circle" />
+        <app-stat-card label="Bloqueados" [value]="info.users.blocked" icon="lock" tone="danger" />
+        <app-stat-card label="Pendientes de aprobación" [value]="info.users.pending" icon="hourglass_top" tone="warn" />
+        <app-stat-card label="Con sesión activa" [value]="info.users.withActiveSession" icon="login" tone="ok" />
+        <app-stat-card label="Sin sesión activa" [value]="info.users.withoutActiveSession" icon="logout" />
+      </div>
+    </section>
+
+    <div class="charts">
+      @if (usersChart(); as config) {
+        <article class="surface">
+          <h2>Usuarios por estado</h2>
+          <app-chart-canvas [config]="config" label="Gráfico de usuarios por estado" />
+        </article>
+      }
+      @if (cashesChart(); as config) {
+        <article class="surface">
+          <h2>Turnos por caja</h2>
+          <app-chart-canvas [config]="config" label="Gráfico de turnos creados, atendidos y cancelados por caja" />
+        </article>
+      }
+    </div>
+
+    <section class="surface" aria-labelledby="cashes-title">
+      <h2 id="cashes-title">Cajas</h2>
+      <div class="table-wrapper flat">
+        <table mat-table [dataSource]="info.cashes">
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Caja</th>
+            <td mat-cell *matCellDef="let cash">{{ cash.description }}</td>
+          </ng-container>
+          <ng-container matColumnDef="state">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let cash">
+              <span class="status-chip" [class.ok]="cash.isActive">{{ cash.isActive ? 'Activa' : 'Inactiva' }}</span>
+              @if (cash.isOpen) {
+                <span class="status-chip info">Abierta</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="turnsCreated">
+            <th mat-header-cell *matHeaderCellDef>Turnos creados</th>
+            <td mat-cell *matCellDef="let cash">{{ cash.turnsCreated }}</td>
+          </ng-container>
+          <ng-container matColumnDef="turnsAttended">
+            <th mat-header-cell *matHeaderCellDef>Atendidos</th>
+            <td mat-cell *matCellDef="let cash">{{ cash.turnsAttended }}</td>
+          </ng-container>
+          <ng-container matColumnDef="turnsCancelled">
+            <th mat-header-cell *matHeaderCellDef>Cancelados</th>
+            <td mat-cell *matCellDef="let cash">{{ cash.turnsCancelled }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="cashColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: cashColumns"></tr>
+          <tr class="mat-row empty-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="cashColumns.length">Sin datos en el rango.</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <div class="two-columns">
+      <section class="surface" aria-labelledby="cashiers-title">
+        <h2 id="cashiers-title">Cajeros</h2>
+        <div class="table-wrapper flat">
+          <table mat-table [dataSource]="info.cashiers">
+            <ng-container matColumnDef="username">
+              <th mat-header-cell *matHeaderCellDef>Usuario</th>
+              <td mat-cell *matCellDef="let row">{{ row.username }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fullName">
+              <th mat-header-cell *matHeaderCellDef>Nombre</th>
+              <td mat-cell *matCellDef="let row">{{ row.fullName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="attentions">
+              <th mat-header-cell *matHeaderCellDef>Atenciones</th>
+              <td mat-cell *matCellDef="let row">{{ row.attentions }}</td>
+            </ng-container>
+            <ng-container matColumnDef="attended">
+              <th mat-header-cell *matHeaderCellDef>Atendidas</th>
+              <td mat-cell *matCellDef="let row">{{ row.attended }}</td>
+            </ng-container>
+            <ng-container matColumnDef="cancelled">
+              <th mat-header-cell *matHeaderCellDef>Canceladas</th>
+              <td mat-cell *matCellDef="let row">{{ row.cancelled }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="cashierColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: cashierColumns"></tr>
+            <tr class="mat-row empty-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="cashierColumns.length">Sin datos en el rango.</td>
+            </tr>
+          </table>
+        </div>
+      </section>
+
+      <section class="surface" aria-labelledby="gestors-title">
+        <h2 id="gestors-title">Gestores</h2>
+        <div class="table-wrapper flat">
+          <table mat-table [dataSource]="info.gestors">
+            <ng-container matColumnDef="username">
+              <th mat-header-cell *matHeaderCellDef>Usuario</th>
+              <td mat-cell *matCellDef="let row">{{ row.username }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fullName">
+              <th mat-header-cell *matHeaderCellDef>Nombre</th>
+              <td mat-cell *matCellDef="let row">{{ row.fullName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="turnsAssigned">
+              <th mat-header-cell *matHeaderCellDef>Turnos asignados</th>
+              <td mat-cell *matCellDef="let row">{{ row.turnsAssigned }}</td>
+            </ng-container>
+            <ng-container matColumnDef="turnsAttended">
+              <th mat-header-cell *matHeaderCellDef>Atendidos</th>
+              <td mat-cell *matCellDef="let row">{{ row.turnsAttended }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="gestorColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: gestorColumns"></tr>
+            <tr class="mat-row empty-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="gestorColumns.length">Sin datos en el rango.</td>
+            </tr>
+          </table>
+        </div>
+      </section>
+    </div>
+  } @else if (indicators.error()) {
+    <div class="surface">
+      <p>No se pudieron cargar los indicadores.</p>
+      <button matButton="outlined" type="button" (click)="indicators.reload()">Reintentar</button>
+    </div>
+  }
+</section>

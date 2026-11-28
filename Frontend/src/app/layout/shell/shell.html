@@ -1,0 +1,85 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+    [attr.role]="isHandset() ? 'dialog' : 'navigation'"
+    aria-label="Menú principal"
+  >
+    <div class="brand">
+      <span class="material-symbols-outlined brand-icon" aria-hidden="true">router</span>
+      <div>
+        <strong>Viamatica</strong>
+        <span class="muted">Gestión de caja</span>
+      </div>
+    </div>
+    <mat-divider />
+
+    @if (menu.isLoading()) {
+      <div class="menu-state"><mat-spinner diameter="28" aria-label="Cargando menú" /></div>
+    } @else if (menu.error()) {
+      <div class="menu-state">
+        <p class="muted">No se pudo cargar el menú.</p>
+        <button matButton="outlined" type="button" (click)="menu.reload()">Reintentar</button>
+      </div>
+    } @else {
+      <mat-nav-list>
+        @for (item of menuItems(); track item.id) {
+          <a
+            mat-list-item
+            [routerLink]="item.route"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [activated]="rla.isActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+            (click)="closeOnHandset(drawer)"
+          >
+            <span matListItemIcon class="material-symbols-outlined" aria-hidden="true">{{ item.icon | menuIcon }}</span>
+            <span matListItemTitle>{{ item.title }}</span>
+          </a>
+        } @empty {
+          <p class="menu-state muted">Tu rol no tiene opciones de menú.</p>
+        }
+      </mat-nav-list>
+    }
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <mat-toolbar class="topbar">
+      <button matIconButton type="button" aria-label="Mostrar u ocultar el menú" (click)="drawer.toggle()">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+      <span class="spacer"></span>
+
+      @if (session.user(); as user) {
+        <button matButton type="button" class="user-button" [matMenuTriggerFor]="userMenu" aria-label="Opciones de usuario">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="user-text">
+            <span class="user-name">{{ session.displayName() }}</span>
+            <span class="user-role">{{ roleName() }}</span>
+          </span>
+        </button>
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="menu-header" role="presentation">
+            <strong>{{ user.username }}</strong>
+            <span class="muted">{{ user.email }}</span>
+          </div>
+          <mat-divider />
+          <a mat-menu-item routerLink="/welcome">
+            <span class="material-symbols-outlined" aria-hidden="true">home</span>
+            <span>Inicio</span>
+          </a>
+          <button mat-menu-item type="button" (click)="logout()">
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+            <span>Cerrar sesión</span>
+          </button>
+        </mat-menu>
+      }
+    </mat-toolbar>
+
+    <main class="main" id="contenido">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

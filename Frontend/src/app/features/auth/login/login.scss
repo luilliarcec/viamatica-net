@@ -1,0 +1,25 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.submit {
+  margin-top: 8px;
+  height: 44px;
+}
+
+.link {
+  margin-top: 16px;
+  align-self: center;
+  color: var(--mat-sys-primary);
+}
+
+.server-error {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  white-space: pre-line;
+}

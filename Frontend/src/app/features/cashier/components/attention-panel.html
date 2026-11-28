@@ -1,0 +1,129 @@
+<section class="surface attention" aria-labelledby="attention-title">
+  <header class="toolbar-row">
+    <div>
+      <h2 id="attention-title">
+        Atendiendo <strong class="code">{{ attention().turn.code }}</strong>
+      </h2>
+      <p class="muted">
+        {{ attention().attentionType.description }} · desde {{ attention().startedAt | date: 'shortTime' }}
+      </p>
+    </div>
+    <span class="spacer"></span>
+    <button matButton="filled" type="button" (click)="finish()">
+      <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+      Finalizar atención
+    </button>
+  </header>
+
+  <div class="client">
+    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+    <div>
+      <strong>{{ attention().client.fullName }}</strong>
+      <span class="muted">Identificación {{ attention().client.identification }}</span>
+    </div>
+  </div>
+
+  <div class="toolbar-row section-title">
+    <h3>Contratos</h3>
+    <span class="spacer"></span>
+    <button matButton="tonal" type="button" (click)="newContract()">
+      <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+      Contratar servicio
+    </button>
+  </div>
+  <div class="table-wrapper flat">
+    <table mat-table [dataSource]="contractList()" aria-label="Contratos del cliente">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>#</th>
+        <td mat-cell *matCellDef="let contract">{{ contract.id }}</td>
+      </ng-container>
+      <ng-container matColumnDef="service">
+        <th mat-header-cell *matHeaderCellDef>Servicio</th>
+        <td mat-cell *matCellDef="let contract">
+          {{ contract.service.name }}
+          <span class="muted">({{ contract.service.speedMbps }} Mbps · {{ contract.service.price | currency: 'USD' }})</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="paymentMethod">
+        <th mat-header-cell *matHeaderCellDef>Forma de pago</th>
+        <td mat-cell *matCellDef="let contract">{{ contract.paymentMethod.description }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let contract"><app-status-chip [status]="contract.status" /></td>
+      </ng-container>
+      <ng-container matColumnDef="period">
+        <th mat-header-cell *matHeaderCellDef>Vigencia</th>
+        <td mat-cell *matCellDef="let contract">
+          {{ contract.startDate | date: 'shortDate' }} – {{ contract.endDate | date: 'shortDate' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
+        <td mat-cell *matCellDef="let contract" class="actions-cell">
+          @if (isActive(contract)) {
+            <button matButton="outlined" type="button" [matMenuTriggerFor]="contractMenu">Procesos</button>
+            <mat-menu #contractMenu="matMenu" xPosition="before">
+              <button mat-menu-item type="button" (click)="registerPayment(contract)">
+                <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+                <span>Registrar pago</span>
+              </button>
+              <button mat-menu-item type="button" (click)="changeService(contract)">
+                <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
+                <span>Cambiar servicio</span>
+              </button>
+              <button mat-menu-item type="button" (click)="changePaymentMethod(contract)">
+                <span class="material-symbols-outlined" aria-hidden="true">credit_card</span>
+                <span>Cambiar forma de pago</span>
+              </button>
+              <button mat-menu-item type="button" class="danger" (click)="cancelContract(contract)">
+                <span class="material-symbols-outlined" aria-hidden="true">cancel</span>
+                <span>Cancelar contrato</span>
+              </button>
+            </mat-menu>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="contractColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: contractColumns"></tr>
+      <tr class="mat-row empty-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="contractColumns.length">
+          {{ contracts.isLoading() ? 'Cargando contratos…' : 'El cliente no tiene contratos.' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <h3 class="section-title">Últimos pagos</h3>
+  <div class="table-wrapper flat">
+    <table mat-table [dataSource]="paymentList()" aria-label="Pagos del cliente">
+      <ng-container matColumnDef="paymentDate">
+        <th mat-header-cell *matHeaderCellDef>Fecha</th>
+        <td mat-cell *matCellDef="let payment">{{ payment.paymentDate | date: 'short' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="serviceName">
+        <th mat-header-cell *matHeaderCellDef>Servicio</th>
+        <td mat-cell *matCellDef="let payment">{{ payment.serviceName }} <span class="muted">(#{{ payment.contractId }})</span></td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef>Monto</th>
+        <td mat-cell *matCellDef="let payment">{{ payment.amount | currency: 'USD' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="paymentMethod">
+        <th mat-header-cell *matHeaderCellDef>Forma de pago</th>
+        <td mat-cell *matCellDef="let payment">{{ payment.paymentMethod.description }}</td>
+      </ng-container>
+      <ng-container matColumnDef="reference">
+        <th mat-header-cell *matHeaderCellDef>Referencia</th>
+        <td mat-cell *matCellDef="let payment">{{ payment.reference ?? '—' }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="paymentColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: paymentColumns"></tr>
+      <tr class="mat-row empty-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="paymentColumns.length">
+          {{ payments.isLoading() ? 'Cargando pagos…' : 'Sin pagos registrados.' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+</section>

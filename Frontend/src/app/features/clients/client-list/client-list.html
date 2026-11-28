@@ -1,0 +1,104 @@
+<section class="page">
+  <app-page-header title="Clientes" subtitle="Cada cliente se registra una sola vez por número de identificación.">
+    <button matButton="outlined" type="button" (click)="openBulkUpload()">
+      <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+      Carga masiva
+    </button>
+    <button matButton="filled" type="button" (click)="openCreate()">
+      <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+      Nuevo cliente
+    </button>
+  </app-page-header>
+
+  <div class="surface toolbar-row filters" role="search" aria-label="Filtros de clientes">
+    <mat-form-field class="search">
+      <mat-label>Buscar</mat-label>
+      <input
+        #searchInput
+        matInput
+        [value]="searchText()"
+        (input)="searchText.set(searchInput.value)"
+        placeholder="Identificación, nombre o correo"
+      />
+      <span matIconSuffix class="material-symbols-outlined" aria-hidden="true">search</span>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Estado</mat-label>
+      <mat-select [value]="status()" (selectionChange)="status.set($event.value)">
+        <mat-option value="">Todos</mat-option>
+        <mat-option value="ACT">Activo</mat-option>
+        <mat-option value="INA">Inactivo</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="page().items" aria-label="Listado de clientes">
+      <ng-container matColumnDef="identification">
+        <th mat-header-cell *matHeaderCellDef>Identificación</th>
+        <td mat-cell *matCellDef="let client">{{ client.identification }}</td>
+      </ng-container>
+      <ng-container matColumnDef="fullName">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let client">{{ client.fullName }}</td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Correo</th>
+        <td mat-cell *matCellDef="let client">{{ client.email }}</td>
+      </ng-container>
+      <ng-container matColumnDef="phoneNumber">
+        <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+        <td mat-cell *matCellDef="let client">{{ client.phoneNumber }}</td>
+      </ng-container>
+      <ng-container matColumnDef="address">
+        <th mat-header-cell *matHeaderCellDef>Dirección</th>
+        <td mat-cell *matCellDef="let client" class="address">{{ client.address }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let client"><app-status-chip [status]="client.status" /></td>
+      </ng-container>
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Registrado</th>
+        <td mat-cell *matCellDef="let client">{{ client.createdAt | date: 'shortDate' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
+        <td mat-cell *matCellDef="let client" class="actions-cell">
+          <button matIconButton type="button" [matMenuTriggerFor]="rowMenu" [attr.aria-label]="'Acciones para ' + client.fullName">
+            <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
+          </button>
+          <mat-menu #rowMenu="matMenu" xPosition="before">
+            <button mat-menu-item type="button" (click)="openEdit(client)">
+              <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              <span>Editar</span>
+            </button>
+            <button mat-menu-item type="button" (click)="toggleStatus(client)">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ client.status.code === 'ACT' ? 'pause_circle' : 'check_circle' }}</span>
+              <span>{{ client.status.code === 'ACT' ? 'Inactivar' : 'Activar' }}</span>
+            </button>
+            <button mat-menu-item type="button" class="danger" (click)="remove(client)">
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              <span>Eliminar</span>
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row empty-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="columns.length">
+          {{ clients.isLoading() ? 'Cargando clientes…' : 'No hay clientes que coincidan con la búsqueda.' }}
+        </td>
+      </tr>
+    </table>
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  </div>
+</section>

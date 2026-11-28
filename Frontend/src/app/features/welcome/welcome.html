@@ -1,0 +1,75 @@
+<section class="page">
+  @if (data(); as info) {
+    <app-page-header [title]="'¡Hola, ' + info.user.firstName + '!'" subtitle="Este es el resumen de tu jornada." />
+
+    <div class="cards">
+      <article class="surface profile" aria-labelledby="profile-title">
+        <h2 id="profile-title">Tus datos</h2>
+        <dl>
+          <div><dt>Nombre</dt><dd>{{ info.user.firstName }} {{ info.user.lastName }}</dd></div>
+          <div><dt>Usuario</dt><dd>{{ info.user.username }}</dd></div>
+          <div><dt>Correo</dt><dd>{{ info.user.email }}</dd></div>
+          <div><dt>Rol</dt><dd>{{ info.user.role.name }}</dd></div>
+          <div>
+            <dt>Último acceso</dt>
+            <dd>{{ info.user.lastLoginAt ? (info.user.lastLoginAt | date: 'medium') : 'Primer ingreso' }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="surface stat" aria-labelledby="turns-title">
+        <span class="material-symbols-outlined stat-icon" aria-hidden="true">confirmation_number</span>
+        <h2 id="turns-title">Turnos atendidos hoy</h2>
+        <p class="stat-value">{{ info.attendedTurnsToday }}</p>
+        <p class="muted">{{ turnsCaption() }}</p>
+      </article>
+    </div>
+
+    @if (isGestor()) {
+      <section class="surface" aria-labelledby="pending-title">
+        <div class="toolbar-row">
+          <h2 id="pending-title">Usuarios pendientes de aprobación</h2>
+          <span class="spacer"></span>
+          <a matButton="outlined" routerLink="/users">Ir a usuarios</a>
+        </div>
+        <div class="table-wrapper flat">
+          <table mat-table [dataSource]="info.pendingApprovalUsers">
+            <ng-container matColumnDef="username">
+              <th mat-header-cell *matHeaderCellDef>Usuario</th>
+              <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fullName">
+              <th mat-header-cell *matHeaderCellDef>Nombre</th>
+              <td mat-cell *matCellDef="let user">{{ user.fullName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef>Rol</th>
+              <td mat-cell *matCellDef="let user">{{ user.role.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Creado</th>
+              <td mat-cell *matCellDef="let user">{{ user.createdAt | date: 'short' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let user"><app-status-chip [status]="user.status" /></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="pendingColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: pendingColumns"></tr>
+            <tr class="mat-row empty-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="pendingColumns.length">No tienes usuarios pendientes de aprobación.</td>
+            </tr>
+          </table>
+        </div>
+      </section>
+    }
+  } @else if (summary.error()) {
+    <app-page-header title="Bienvenido" />
+    <div class="surface">
+      <p>No se pudo cargar tu resumen.</p>
+      <button matButton="outlined" type="button" (click)="summary.reload()">Reintentar</button>
+    </div>
+  } @else {
+    <app-page-header title="Bienvenido" subtitle="Cargando tu resumen…" />
+  }
+</section>

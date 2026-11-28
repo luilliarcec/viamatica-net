@@ -1,0 +1,42 @@
+<app-auth-card title="Iniciar sesión" subtitle="Ingresa con tu usuario y contraseña.">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="form">
+    <mat-form-field>
+      <mat-label>Usuario</mat-label>
+      <input matInput formControlName="username" autocomplete="username" maxlength="20" required />
+      <mat-error>{{ errorOf(form.controls.username) }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Contraseña</mat-label>
+      <input
+        matInput
+        [type]="hidePassword() ? 'password' : 'text'"
+        formControlName="password"
+        autocomplete="current-password"
+        maxlength="30"
+        required
+      />
+      <button
+        matIconButton
+        matSuffix
+        type="button"
+        (click)="hidePassword.set(!hidePassword())"
+        [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+        [attr.aria-pressed]="!hidePassword()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</span>
+      </button>
+      <mat-error>{{ errorOf(form.controls.password) }}</mat-error>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <p class="server-error" role="alert">{{ serverError() }}</p>
+    }
+
+    <button matButton="filled" type="submit" class="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Ingresando…' : 'Ingresar' }}
+    </button>
+
+    <a class="link" routerLink="/auth/forgot-password">¿Olvidaste tu contraseña?</a>
+  </form>
+</app-auth-card>
