@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.binlog
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Entorno y logs locales
+.env
+*.local
+logs/
+*.log
+
+# SO / IDE
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

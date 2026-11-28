@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Viamatica.Api/Viamatica.Api.csproj" />
+    <Project Path="src/Viamatica.Application/Viamatica.Application.csproj" />
+    <Project Path="src/Viamatica.Domain/Viamatica.Domain.csproj" />
+    <Project Path="src/Viamatica.Infrastructure/Viamatica.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Viamatica.Application.Tests/Viamatica.Application.Tests.csproj" />
+    <Project Path="tests/Viamatica.Domain.Tests/Viamatica.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

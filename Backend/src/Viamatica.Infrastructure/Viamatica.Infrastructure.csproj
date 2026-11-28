@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Viamatica.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="MiniExcel" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Viamatica.Application\Viamatica.Application.csproj" />
+    <ProjectReference Include="..\Viamatica.Domain\Viamatica.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Fuente única de los stored procedures: Backend/database/stored-procedures -->
+    <EmbeddedResource Include="..\..\database\stored-procedures\*.sql" LogicalName="StoredProcedures.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Viamatica.Application.Tests" />
+  </ItemGroup>
+</Project>
